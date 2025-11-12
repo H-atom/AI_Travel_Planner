@@ -143,49 +143,6 @@ SUPABASE_ANON_KEY=xxxxx
 ![行程记录](docs/images/record.png)
 
 ![记录详情](docs/images/retails.png)
-## 部署与容器化（Docker + 阿里云 ACR）
+## Docker镜像拉取
 
-以下内容展示如何将后端服务打包为 Docker 镜像，并通过 Github Actions 推送到阿里云镜像仓库（ACR）。
-
-- 镜像包含后端 `server`（Express），端口默认 `3001`。运行时通过环境变量注入 AI、语音等配置（参考前文“环境配置”章节）。
-
-### 目录与文件
-- `server/Dockerfile`：Node 20 Alpine，多阶段构建，生产依赖与启动脚本。
-- `server/.dockerignore`：排除 `node_modules`、`.env` 等敏感/无用文件。
-- `.github/workflows/docker-acr.yml`：CI 流水线，构建并推送镜像到 ACR。
-
-### 配置 Github Secrets（必需）
-在 GitHub 仓库的 `Settings -> Secrets and variables -> Actions` 中新增如下 secrets：
-- `ACR_REGISTRY`：你的阿里云镜像仓库域名，例如 `registry.cn-hangzhou.aliyuncs.com`
-- `ACR_NAMESPACE`：你的命名空间，例如 `my-namespace`
-- `ACR_USERNAME`：ACR 登录用户名（个人版为 Docker 登录用户名，企业/专业版可使用 AK）
-- `ACR_PASSWORD`：ACR 登录密码（或 AccessKey Secret；个人版为你在 ACR 控制台设置的“登录密码”）
-
-工作流会生成并推送镜像：
-- `REGISTRY/NAMESPACE/ai-travel-planner-server:latest`
-- `REGISTRY/NAMESPACE/ai-travel-planner-server:<git-sha>`
-
-### 本地构建与运行（可选）
-- 构建：`docker build -t <REGISTRY>/<NAMESPACE>/ai-travel-planner-server:local -f server/Dockerfile ./server`
-- 运行（示例端口映射与环境变量）：
-  - `docker run --rm -p 3001:3001 \`
-    `-e PORT=3001 \`
-    `-e AI_PROVIDER=qwen \`
-    `-e QWEN_API_KEY=... \`
-    `-e QWEN_MODEL=qwen-turbo \`
-    `-e QWEN_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1 \`
-    `-e OPENAI_API_KEY=... \`
-    `-e OPENAI_MODEL=gpt-3.5-turbo \`
-    `-e OPENAI_BASE_URL=https://api.openai.com/v1 \`
-    `-e XUNFEI_APP_ID=... -e XUNFEI_API_KEY=... -e XUNFEI_API_SECRET=... \`
-    `<REGISTRY>/<NAMESPACE>/ai-travel-planner-server:local`
-
-> 说明：镜像不包含前端静态资源的托管。生产部署中，建议将前端构建（`npm run build`）后通过静态站点或 CDN 提供，并将前端的 `VITE_API_BASE_URL` 指向该后端服务，例如 `https://your-domain.com/api/ai`。
-
-### 推送到 ACR 并运行
-1. 推送：当你向 `main` 分支 push 代码或手动触发 workflow 时，Github Actions 会自动构建并推送镜像到 ACR。
-2. 拉取并运行（在你的服务器或平台）：
-   - `docker pull <REGISTRY>/<NAMESPACE>/ai-travel-planner-server:latest`
-   - `docker run -d --name ai-travel-planner-server -p 3001:3001 --env-file ./server/.env <REGISTRY>/<NAMESPACE>/ai-travel-planner-server:latest`
-
-> 安全建议：不将 `.env` 打包进镜像，改为在运行时通过 `--env-file` 或云平台环境变量注入。
+$ docker pull crpi-7yb53subvh4livyv.cn-beijing.personal.cr.aliyuncs.com/all_for_nju/ai_for_travel:[镜像版本号]
